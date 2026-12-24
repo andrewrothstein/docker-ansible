@@ -152,7 +152,7 @@ dagger call --mod github.com/andrewrothstein/docker-ansible test-role \
   --target-registry=ghcr.io \
   --target-org=$GITHUB_REPOSITORY_OWNER \
   --target-username=$GITHUB_ACTOR \
-  --target-password=env:GITHUB_TOKEN
+  --target-password=env://GITHUB_TOKEN
 ```
 
 ### Local Testing (from this repository)
@@ -173,7 +173,7 @@ dagger call test-role \
   --target-registry=ghcr.io \
   --target-org=$GITHUB_REPOSITORY_OWNER \
   --target-username=$GITHUB_ACTOR \
-  --target-password=env:GITHUB_TOKEN
+  --target-password=env://GITHUB_TOKEN
 
 # Test on multiple platforms without publishing
 dagger call test-role \
@@ -200,7 +200,7 @@ dagger call test-role \
   --target-registry=ghcr.io \
   --target-org=$GITHUB_REPOSITORY_OWNER \
   --target-username=$GITHUB_ACTOR \
-  --target-password=env:GITHUB_TOKEN \
+  --target-password=env://GITHUB_TOKEN \
   --target-semver=v1.0.0
 ```
 
@@ -222,7 +222,7 @@ dagger call --mod github.com/andrewrothstein/docker-ansible@develop test-role \
   --target-registry=ghcr.io \
   --target-org=$GITHUB_REPOSITORY_OWNER \
   --target-username=$GITHUB_ACTOR \
-  --target-password=env:GITHUB_TOKEN
+  --target-password=env://GITHUB_TOKEN
 
 # Test without publishing (from specific tag)
 dagger call --mod github.com/andrewrothstein/docker-ansible@v1.0.0 test-role \
@@ -237,7 +237,7 @@ dagger call --mod github.com/andrewrothstein/docker-ansible@a1b2c3d4 test-role \
   --target-registry=ghcr.io \
   --target-org=$GITHUB_REPOSITORY_OWNER \
   --target-username=$GITHUB_ACTOR \
-  --target-password=env:GITHUB_TOKEN
+  --target-password=env://GITHUB_TOKEN
 ```
 
 ### GitHub Actions Integration
@@ -297,7 +297,7 @@ jobs:
             --target-registry=ghcr.io
             --target-org=${{ github.repository_owner }}
             --target-username=${{ github.actor }}
-            --target-password=env:GITHUB_TOKEN
+            --target-password=env://GITHUB_TOKEN
             --target-semver=${{ github.sha }}
 ```
 

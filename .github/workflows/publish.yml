@@ -68,7 +68,7 @@ jobs:
             --upstream-os-ver=${{ matrix.UPSTREAM_OS_VER || matrix.OS_VER }}
             --platforms=${{ matrix.PLATFORM }}
             --ghcr-username=${{ github.actor }}
-            --ghcr-password=env:GITHUB_TOKEN
+            --ghcr-password=env://GITHUB_TOKEN
             --ghcr-org=${{ github.repository_owner }}
             --target-image-semver=0.0.0-${{ matrix.ARCH }}
           cloud-token: ${{ secrets.DAGGER_CLOUD_TOKEN }}

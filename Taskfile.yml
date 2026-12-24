@@ -20,9 +20,9 @@ tasks:
       os: '{{ .os | default "ubuntu" }}'
       os_ver: '{{ .os_ver | default "noble" }}'
       dockerhub_username: '{{ .dockerhub_username | default "${DOCKERHUB_USERNAME}" }}'
-      dockerhub_password: '{{ .dockerhub_password | default "env:DOCKERHUB_PASSWORD" }}'
+      dockerhub_password: '{{ .dockerhub_password | default "env://DOCKERHUB_PASSWORD" }}'
       ghcr_username: '{{ .ghcr_username | default "${GITHUB_ACTOR}" }}'
-      ghcr_password: '{{ .ghcr_password | default "env:GITHUB_TOKEN" }}'
+      ghcr_password: '{{ .ghcr_password | default "env://GITHUB_TOKEN" }}'
       platforms: '{{ .platforms | default "linux/amd64,linux/arm64" }}'
     desc: Publish the Docker image to Docker Hub and GitHub Container Registry
     cmds:
@@ -69,7 +69,7 @@ tasks:
       target_registry: '{{ .target_registry | default "ghcr.io" }}'
       target_org: '{{ .target_org | default "${GITHUB_REPOSITORY_OWNER:-andrewrothstein}" }}'
       target_username: '{{ .target_username | default "${GITHUB_ACTOR}" }}'
-      target_password: '{{ .target_password | default "env:GITHUB_TOKEN" }}'
+      target_password: '{{ .target_password | default "env://GITHUB_TOKEN" }}'
     desc: Test an Ansible role and publish to registry
     preconditions:
       - sh: '[ -n "{{ .role_dir }}" ]'

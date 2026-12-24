@@ -95,7 +95,7 @@ jobs:
             --target-registry=ghcr.io
             --target-org=${{ github.repository_owner }}
             --target-username=${{ github.actor }}
-            --target-password=env:GITHUB_TOKEN
+            --target-password=env://GITHUB_TOKEN
             --target-semver=0.0.0-test
             --git-sha=${{ github.sha }}
           cloud-token: ${{ secrets.DAGGER_CLOUD_TOKEN }}
