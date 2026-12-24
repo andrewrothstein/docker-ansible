@@ -68,7 +68,7 @@ jobs:
             --target-registry=ghcr.io
             --target-org=${{ github.repository_owner }}
             --target-username=${{ github.actor }}
-            --target-password=env:GITHUB_TOKEN
+            --target-password=env://GITHUB_TOKEN
             --platforms=${{ matrix.PLATFORM }}
             --target-semver=0.0.0-${{ matrix.ARCH }}
             --git-sha=${{ github.sha }}
