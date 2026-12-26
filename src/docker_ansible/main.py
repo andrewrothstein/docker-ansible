@@ -741,6 +741,7 @@ class DockerAnsible:
             !meta/requirements.yml
             **/*undo-tree*
             .ansible
+            dagger.lock
             """)
 
     async def _read_meta_main(
