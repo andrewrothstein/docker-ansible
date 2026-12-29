@@ -121,6 +121,12 @@ def render(
     workflow = {
         "name": "build",
         "on": "push",
+        # needed where the repository's default token is read-only; the called workflow cannot raise it
+        "permissions": {
+            "contents": "read",
+            "packages": "write",
+            "security-events": "write",
+        },
         "jobs": {
             "dagger-ansible-test-role": {
                 "uses": f"andrewrothstein/docker-ansible/.github/workflows/dagger-ansible-test-role.yml@{workflow_ref}",
