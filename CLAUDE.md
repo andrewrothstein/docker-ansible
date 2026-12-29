@@ -324,3 +324,22 @@ This approach ensures:
 - Re-tagging is fast since layers are already in the registry
 
 **Note**: SHA-tagged images (e.g., `0.0.0-ubuntu.noble.a1b2c3d4`) can be retained for audit purposes or cleaned up periodically using your container registry's retention policies.
+
+## Generated role files
+
+`gen-role-files` writes a role's `.github/workflows/build.yml`, `platform-matrix-v1.json`, `.gitignore` and the platforms in `meta/main.yml`. The rendering is in `src/docker_ansible/role_files.py`, which does not depend on Dagger.
+
+A role that cannot support a platform lists it in `exclude-platforms.json`, otherwise the next run adds it back:
+
+```json
+{
+  "exclude_os": [
+    {"OS": "ubi"},
+    {"OS": "debian", "OS_VER": "bookworm"},
+    {"OS": "alpine", "arch": ["linux/arm64"]}
+  ],
+  "exclude_arch": []
+}
+```
+
+An entry drops every version of the OS unless `OS_VER` is given, and every architecture unless `arch` is given. `exclude_arch` applies to all platforms.
