@@ -58,6 +58,12 @@ class Tag:
         return f"{self.semver}-{self.os}.{self.os_ver}"
 
 
+# tag@digest of ghcr.io/astral-sh/uv; the digest is what gets pulled, so bump both together
+UV_VERSION = (
+    "0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f"
+)
+
+
 @dataclass
 class Image:
     registry: str
@@ -314,7 +320,7 @@ class DockerAnsible:
         upstream_org: str | None = None,
         upstream_os: str | None = None,
         upstream_os_ver: str | None = None,
-        uv_version: str = "latest",
+        uv_version: str = UV_VERSION,
         p: str = "linux/amd64",
     ) -> dagger.Container:
         plat = dagger.Platform(p)
@@ -350,7 +356,20 @@ class DockerAnsible:
                 )
             )
             .with_file("/usr/local/bin/uv", uv_bin)
-            .with_exec(["uv", "tool", "install", "ansible-core"])
+            .with_file(
+                "/etc/ansible/ansible-core-constraints.txt",
+                dag.current_module().source().file("ansible-core-constraints.txt"),
+            )
+            .with_exec(
+                [
+                    "uv",
+                    "tool",
+                    "install",
+                    "--constraints",
+                    "/etc/ansible/ansible-core-constraints.txt",
+                    "ansible-core",
+                ]
+            )
             .with_file("/etc/ansible/ansible.cfg", self.ansible_cfg())
             .with_file(
                 "/etc/ansible/inventories/localhost",
@@ -382,7 +401,7 @@ class DockerAnsible:
         upstream_org: str | None = None,
         upstream_os: str | None = None,
         upstream_os_ver: str | None = None,
-        uv_version: str = "latest",
+        uv_version: str = UV_VERSION,
         platforms: str = "linux/amd64",
     ) -> list[dagger.Container]:
         return [
@@ -412,7 +431,7 @@ class DockerAnsible:
         upstream_os: str | None = None,
         upstream_os_ver: str | None = None,
         target_image_semver: str = "0.0.0",
-        uv_version: str = "latest",
+        uv_version: str = UV_VERSION,
         dockerhub_registry: str = "docker.io",
         dockerhub_org: str = "andrewrothstein",
         dockerhub_repo: str = "docker-ansible",
