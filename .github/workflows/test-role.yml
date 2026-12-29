@@ -5,6 +5,10 @@ on:
     branches:
       - develop
   pull_request:
+# a new commit on a pull request cancels its older run
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   test-role-amd64:
     runs-on: ubuntu-24.04
