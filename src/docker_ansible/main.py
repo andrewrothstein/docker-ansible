@@ -190,22 +190,23 @@ class DockerAnsible:
                     esac
                 }
 
-                # Install minimal Python packages for package management modules
+                # Install minimal Python packages for package management modules, and git
+                # so that ansible-galaxy can install roles and collections from git
                 install_ansible_deps() {
                     PKG_MGR=$(detect_pkg_manager)
                     case "$PKG_MGR" in
                         apk)
                             # Alpine: Install Python and py3-pip for package management
-                            pkg_install python3 py3-pip
+                            pkg_install python3 py3-pip git
                             ;;
                         apt)
                             # Debian/Ubuntu: Install python3-apt for apt module
-                            pkg_install python3 python3-apt
+                            pkg_install python3 python3-apt git
                             ;;
                         dnf)
                             # DNF-based systems: RHEL 9+, Fedora, etc.
                             # First ensure Python 3 is installed
-                            pkg_install python3
+                            pkg_install python3 git
                             # Install development tools needed for building Python packages with C extensions
                             pkg_install gcc python3-devel libffi-devel
                             # Try to install both packages - dnf will ignore already satisfied dependencies
@@ -215,11 +216,11 @@ class DockerAnsible:
                             ;;
                         yum)
                             # YUM-based systems: older RHEL/CentOS
-                            pkg_install python3 python3-dnf
+                            pkg_install python3 python3-dnf git
                             ;;
                         pacman)
                             # Arch: Python is usually already installed
-                            pkg_install python
+                            pkg_install python git
                             ;;
                         *)
                             echo "Unknown package manager"
@@ -254,13 +255,37 @@ class DockerAnsible:
             contents=textwrap.dedent(
                 """
                 ---
+                # Installed from git at fixed commits so that nothing here is
+                # resolved or downloaded through Ansible Galaxy. This is installed
+                # with --no-deps, so list transitive dependencies explicitly.
                 collections:
-                  - name: ansible.posix
-                  - name: ansible.utils
-                  - name: community.general
+                  # 2.2.2
+                  - name: https://github.com/ansible-collections/ansible.posix.git
+                    type: git
+                    version: e98d9a0756458be1ac710988498000973889075c
+                  # v6.1.1
+                  - name: https://github.com/ansible-collections/ansible.utils.git
+                    type: git
+                    version: 1f3e1bdfe2ba8904d397222dd6f90911d6f2402b
+                  # 14.1.0
+                  - name: https://github.com/ansible-collections/community.general.git
+                    type: git
+                    version: cc761228a823927e5e9e85a6d8b0683aa0269ddd
+                  # 1.1.5, needed by community.general
+                  - name: https://github.com/ansible-collections/community.library_inventory_filtering.git
+                    type: git
+                    version: 5f70dd8678885157cb186e8b64382a30cab3e12f
                 roles:
+                  # 2.0.4
                   - name: andrewrothstein.pkg_upgrade
+                    src: https://github.com/andrewrothstein/ansible-pkg_upgrade.git
+                    scm: git
+                    version: 315d10f6e9a4e1f57d17f680e0000f1cb70d60a2
+                  # 3.2.0
                   - name: andrewrothstein.unarchivedeps
+                    src: https://github.com/andrewrothstein/ansible-unarchivedeps.git
+                    scm: git
+                    version: 38cb51481ddd9e2b35c626f1cf55b032e8ac995e
                 """
             ),
         )
@@ -339,7 +364,7 @@ class DockerAnsible:
                     textwrap.dedent(
                         """
                         ansible --version \
-                            && ansible-galaxy install -r requirements.yml \
+                            && ansible-galaxy install --no-deps -r requirements.yml \
                             && ansible all --list-hosts \
                             && ansible localhost -m ping \
                             && ansible-playbook playbook.yml
