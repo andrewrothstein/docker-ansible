@@ -1,8 +1,15 @@
 ---
 name: dagger-ansible-test-role
 'on': workflow_call
+# A new commit on a branch cancels that branch's older run. Runs on the default branch publish images, so they finish.
+concurrency:
+  group: role-test-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_name != github.event.repository.default_branch }}
 jobs:
+  # Tags are put on commits the default branch has already tested, so tag runs are skipped;
+  # every other job needs prepare-matrix and is skipped with it.
   ansible-lint:
+    if: github.ref_type != 'tag'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # ratchet:actions/checkout@v6
@@ -10,6 +17,7 @@ jobs:
         uses: ansible/ansible-lint@5fac056c45595896c973fbde871f01f6cb14d74c # ratchet:ansible/ansible-lint@v26
 
   prepare-matrix:
+    if: github.ref_type != 'tag'
     runs-on: ubuntu-latest
     outputs:
       distro: ${{ steps.read-matrix.outputs.distro }}
