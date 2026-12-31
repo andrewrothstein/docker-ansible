@@ -4,6 +4,7 @@ dotenv:
   - .env
 tasks:
   build:
+    desc: Build the image for one OS version
     vars:
       os: '{{ .os | default "ubuntu" }}'
       os_ver: '{{ .os_ver | default "noble" }}'
@@ -16,6 +17,7 @@ tasks:
         --os-ver={{ .os_ver | quote }}
         --platforms={{ .platforms | quote }}
   publish:
+    desc: Publish the Docker image to Docker Hub and GitHub Container Registry
     vars:
       os: '{{ .os | default "ubuntu" }}'
       os_ver: '{{ .os_ver | default "noble" }}'
@@ -24,7 +26,6 @@ tasks:
       ghcr_username: '{{ .ghcr_username | default "${GITHUB_ACTOR}" }}'
       ghcr_password: '{{ .ghcr_password | default "env://GITHUB_TOKEN" }}'
       platforms: '{{ .platforms | default "linux/amd64,linux/arm64" }}'
-    desc: Publish the Docker image to Docker Hub and GitHub Container Registry
     cmds:
       - >-
         dagger call
@@ -37,63 +38,54 @@ tasks:
         --ghcr-password={{ .ghcr_password | quote }}
         --platforms={{ .platforms | quote }}
   test-role:
+    desc: "Test an Ansible role locally, e.g. task test-role role_dir=./my-ansible-role"
+    requires:
+      vars: [role_dir]
     vars:
       os: '{{ .os | default "alpine" }}'
       os_ver: '{{ .os_ver | default "3.25" }}'
       platforms: '{{ .platforms | default "linux/amd64" }}'
-      role_name: '{{ .role_name | default "" }}'
-      role_dir: '{{ .role_dir | default "" }}'
-    desc: Test an Ansible role locally (requires role_dir)
-    preconditions:
-      - sh: '[ -n "{{ .role_dir }}" ]'
-        msg: "Error: role_dir is required. Example: task test-role role_dir=./my-ansible-role"
+      role_name: '{{ .role_name | default "test-role" }}'
     cmds:
-      - |-
-        dagger call test-role \
-          --os={{ .os | quote }} \
-          --os-ver={{ .os_ver | quote }} \
-          --platforms={{ .platforms | quote }}
-        {{- if .role_name }} \
-          --role-name={{ .role_name | quote }}
-        {{- end }}
-        {{- if .role_dir }} \
-          --role-dir={{ .role_dir | quote }}
-        {{- end }}
+      - >-
+        dagger call
+        test-role
+        --os={{ .os | quote }}
+        --os-ver={{ .os_ver | quote }}
+        --platforms={{ .platforms | quote }}
+        --role-name={{ .role_name | quote }}
+        --role-dir={{ .role_dir | quote }}
   test-role-publish:
+    desc: "Test an Ansible role and publish it, e.g. task test-role-publish role_dir=./my-ansible-role"
+    requires:
+      vars: [role_dir]
     vars:
       os: '{{ .os | default "ubuntu" }}'
       os_ver: '{{ .os_ver | default "noble" }}'
       platforms: '{{ .platforms | default "linux/amd64" }}'
-      role_name: '{{ .role_name | default "" }}'
-      role_dir: '{{ .role_dir | default "" }}'
+      role_name: '{{ .role_name | default "test-role" }}'
       target_registry: '{{ .target_registry | default "ghcr.io" }}'
       target_org: '{{ .target_org | default "${GITHUB_REPOSITORY_OWNER:-andrewrothstein}" }}'
       target_username: '{{ .target_username | default "${GITHUB_ACTOR}" }}'
       target_password: '{{ .target_password | default "env://GITHUB_TOKEN" }}'
-    desc: Test an Ansible role and publish to registry
-    preconditions:
-      - sh: '[ -n "{{ .role_dir }}" ]'
-        msg: "Error: role_dir is required. Example: task test-role-publish role_dir=./my-ansible-role"
     cmds:
-      - |-
-        dagger call test-role \
-          --os={{ .os | quote }} \
-          --os-ver={{ .os_ver | quote }} \
-          --platforms={{ .platforms | quote }} \
-          --target-registry={{ .target_registry | quote }} \
-          --target-org={{ .target_org | quote }} \
-          --target-username={{ .target_username | quote }} \
-          --target-password={{ .target_password | quote }}
-        {{- if .role_name }} \
-          --role-name={{ .role_name | quote }}
-        {{- end }}
-        {{- if .role_dir }} \
-          --role-dir={{ .role_dir | quote }}
-        {{- end }}
+      - >-
+        dagger call
+        test-role
+        --os={{ .os | quote }}
+        --os-ver={{ .os_ver | quote }}
+        --platforms={{ .platforms | quote }}
+        --role-name={{ .role_name | quote }}
+        --role-dir={{ .role_dir | quote }}
+        --target-registry={{ .target_registry | quote }}
+        --target-org={{ .target_org | quote }}
+        --target-username={{ .target_username | quote }}
+        --target-password={{ .target_password | quote }}
   test:
-    desc: Test core Dagger functions
+    desc: Build one image and run Ansible in it
     cmds:
-      - dagger call ansible-cfg contents
-      - dagger call localhost-inventory contents
-      - dagger call requirements-yml contents
-      - dagger call build-one --os=alpine --os-ver=3.25 --p=linux/amd64 with-exec --args='["ansible", "--version"]' stdout
+      - >-
+        dagger call
+        build --os=alpine --os-ver=3.25
+        with-exec --args='sh,-lc,ansible --version'
+        stdout
