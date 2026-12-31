@@ -313,7 +313,7 @@ The reusable workflow uses a three-step process to ensure only secure images are
 
 1. **Build & Test**: Builds the role container and publishes with SHA tag (`0.0.0-{os}.{os_ver}.{sha}`)
 2. **Security Scan**: Scans the SHA-tagged image with Trivy, failing if vulnerabilities are found
-3. **Final Publish**: Only if the scan passes, publishes to clean semver tags:
+3. **Final Publish**: Only on the default branch, and only if the scan passes, publishes to clean semver tags:
    - `0.0.0-{os}.{os_ver}` - Version-specific tag
    - `latest-{os}.{os_ver}` - Latest tag for easy consumption
 

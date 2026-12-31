@@ -212,8 +212,10 @@ jobs:
           sarif_file: trivy-results.sarif
           category: 'trivy-${{ matrix.ARCH }}-${{ matrix.OS }}-${{ matrix.OS_VER }}'
 
+  # Moves the shared 0.0.0-* and latest-* tags, so only the default branch may run it.
   publish-final:
     needs: [prepare-matrix, scan-images]
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     permissions:
       contents: read
