@@ -6,8 +6,9 @@ concurrency:
   group: role-test-${{ github.repository }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref_name != github.event.repository.default_branch }}
 jobs:
-  # Tags are put on commits the default branch has already tested, so tag runs are skipped;
-  # every other job needs prepare-matrix and is skipped with it.
+  # Tags are put on commits the default branch has already tested, so tag runs are skipped.
+  # Changes that only touch documentation are linted but not built.
+  # Every job after prepare-matrix needs it, and is skipped with it.
   ansible-lint:
     if: github.ref_type != 'tag'
     runs-on: ubuntu-latest
@@ -16,8 +17,46 @@ jobs:
       - name: ansible-lint
         uses: ansible/ansible-lint@5fac056c45595896c973fbde871f01f6cb14d74c # ratchet:ansible/ansible-lint@v26
 
-  prepare-matrix:
+  changes:
     if: github.ref_type != 'tag'
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.diff.outputs.build }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # ratchet:actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: look for changes other than documentation
+        id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+        run: |
+          # Compare with a known-good commit, not the previous push: that push's build may have
+          # been cancelled or have failed. When in doubt, build.
+          build=true
+          if [[ "$GITHUB_REF_NAME" == "$DEFAULT_BRANCH" ]]; then
+            workflow="${WORKFLOW_REF%%@*}"
+            base=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/${workflow##*/}/runs?branch=${DEFAULT_BRANCH}&event=push&status=success&per_page=1" \
+              --jq '.workflow_runs[0].head_sha // empty') || base=""
+          else
+            base=$(git merge-base "origin/${DEFAULT_BRANCH}" HEAD) || base=""
+          fi
+          if [[ -n "$base" ]] && git merge-base --is-ancestor "$base" HEAD; then
+            files=$(git diff --name-only --no-renames "$base" HEAD)
+            echo "Changed since ${base}:"
+            echo "$files"
+            # An empty commit still builds, which is a way to ask for a full run.
+            if [[ -n "$files" ]] && ! grep -qvE '^([^/]+\.md|LICENSE|\.gitignore|docs/.*)$' <<< "$files"; then
+              build=false
+            fi
+          fi
+          echo "build=${build}" | tee -a "$GITHUB_OUTPUT"
+
+  prepare-matrix:
+    needs: [changes]
+    if: needs.changes.outputs.build == 'true'
     runs-on: ubuntu-latest
     outputs:
       distro: ${{ steps.read-matrix.outputs.distro }}
