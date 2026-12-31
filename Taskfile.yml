@@ -39,7 +39,7 @@ tasks:
   test-role:
     vars:
       os: '{{ .os | default "alpine" }}'
-      os_ver: '{{ .os_ver | default "3.20" }}'
+      os_ver: '{{ .os_ver | default "3.25" }}'
       platforms: '{{ .platforms | default "linux/amd64" }}'
       role_name: '{{ .role_name | default "" }}'
       role_dir: '{{ .role_dir | default "" }}'
@@ -96,4 +96,4 @@ tasks:
       - dagger call ansible-cfg contents
       - dagger call localhost-inventory contents
       - dagger call requirements-yml contents
-      - dagger call build-one --os=alpine --os-ver=3.24 --p=linux/amd64 with-exec --args='["ansible", "--version"]' stdout
+      - dagger call build-one --os=alpine --os-ver=3.25 --p=linux/amd64 with-exec --args='["ansible", "--version"]' stdout

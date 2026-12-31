@@ -15,7 +15,7 @@ dagger call build --os=ubuntu --os-ver=noble --platforms=linux/amd64,linux/arm64
 # Common OS/version combinations:
 # Ubuntu: jammy, noble, resolute
 # Debian: bookworm, trixie
-# Alpine: 3.22, 3.23, 3.24
+# Alpine: 3.24, 3.25, edge
 # Fedora: 44, 45
 # RockyLinux: 9
 # Arch Linux: latest
@@ -136,7 +136,7 @@ dagger call --mod github.com/andrewrothstein/docker-ansible test-role \
 # Test on Alpine (role-name defaults to "test-role" for container name)
 dagger call --mod github.com/andrewrothstein/docker-ansible test-role \
   --os=alpine \
-  --os-ver=3.22
+  --os-ver=3.25
 
 # Test on multiple platforms
 dagger call --mod github.com/andrewrothstein/docker-ansible test-role \
