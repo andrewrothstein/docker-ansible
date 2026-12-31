@@ -26,7 +26,7 @@ name: test-role-single
           - ubi
           - ubuntu
       os_ver:
-        description: 'OS version (e.g., noble, 9, 3.22)'
+        description: 'OS version (e.g., noble, 9, 3.25)'
         required: true
         type: string
       platform:

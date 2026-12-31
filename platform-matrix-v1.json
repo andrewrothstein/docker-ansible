@@ -1,17 +1,12 @@
 [
   {
     "OS": "alpine",
-    "OS_VER": "3.22",
-    "PLATFORMS": "linux/amd64,linux/arm64"
-  },
-  {
-    "OS": "alpine",
-    "OS_VER": "3.23",
-    "PLATFORMS": "linux/amd64,linux/arm64"
-  },
-  {
-    "OS": "alpine",
     "OS_VER": "3.24",
+    "PLATFORMS": "linux/amd64,linux/arm64"
+  },
+  {
+    "OS": "alpine",
+    "OS_VER": "3.25",
     "PLATFORMS": "linux/amd64,linux/arm64"
   },
   {
